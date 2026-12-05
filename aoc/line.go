@@ -1,0 +1,38 @@
+package aoc
+
+import (
+	"regexp"
+	"strings"
+)
+
+// Line represents a line of input
+type Line struct {
+	LineNo int
+	Text   string
+}
+
+// FindObjects returns a list of objects that match the given regular expression on this Line
+func (l *Line) FindObjects(re string) Objects {
+	var objects Objects
+	matcher := regexp.MustCompile(re)
+
+	matches := matcher.FindAllStringIndex(l.Text, -1)
+	for _, match := range matches {
+		objects = append(objects, &Object{
+			Line:  l,
+			left:  match[0],
+			right: match[1] - 1,
+		})
+	}
+
+	return objects
+}
+
+// ReplaceText replaces all occurrences of the given string with the given replacement
+// on this Line. Note: length of find and replace must be the same
+func (l *Line) ReplaceText(find, replace string) {
+	if len(find) != len(replace) {
+		return
+	}
+	l.Text = strings.ReplaceAll(l.Text, find, replace)
+}
