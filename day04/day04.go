@@ -7,16 +7,16 @@ import (
 func checkSeqLen(line []byte, seqLen int) bool {
 	for n := range seqLen {
 		expected := line[n]
-		nextPos := n + seqLen
 
-		for nextPos < len(line) {
+		for nextPos := n + seqLen; nextPos < len(line); nextPos += seqLen {
 			if expected == '?' {
 				expected = line[nextPos]
-			} else if line[nextPos] != expected && line[nextPos] != '?' {
-				return false
+				continue
 			}
 
-			nextPos += seqLen
+			if line[nextPos] != expected && line[nextPos] != '?' {
+				return false
+			}
 		}
 	}
 
