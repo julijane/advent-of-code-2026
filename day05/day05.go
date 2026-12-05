@@ -1,40 +1,53 @@
 package main
 
 import (
+	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/julijane/advent-of-code-2026/aoc"
 )
 
-type timeMap map[int][]*button
-
-func (t timeMap) save(target int, inst []*button) bool {
-	if _, ok := t[target]; ok {
-		return false
-	}
-
-	t[target] = inst
-	return true
-}
-
-// func (t timeMap) print() {
-// 	tk := slices.Collect(maps.Keys(t))
-// 	slices.Sort(tk)
-// 	for _, k := range tk {
-// 		fmt.Printf("%-4d -> %s\n", k, t[k])
-// 	}
-// }
-
-func parseInput(fileName string) []*button {
+func parseInput(fileName string) []string {
 	line := aoc.NewInputFromFile(fileName).Lines()[0].Text
-	buttonText := strings.Split(line, " ")
-
-	buttons := []*button{}
-	for _, inst := range buttonText {
-		buttons = append(buttons, newButton(inst))
+	buttons := strings.Split(line, " ")
+	for idx, button := range buttons {
+		buttons[idx] = strings.Trim(button, "[]")
 	}
 
 	return buttons
+}
+
+func pressButton(oldValue int, button string) int {
+	if button == "bksp" {
+		return oldValue / 10
+	}
+
+	if button[0] == '/' {
+		return oldValue / aoc.Atoi(button[1:])
+	}
+
+	if len(button) > 1 && button[1] == '-' {
+		s := strconv.Itoa(oldValue)
+		s = strings.ReplaceAll(s, string(button[0]), string(button[3]))
+		return aoc.Atoi(s)
+	}
+
+	var newValue int
+
+	if button[0] == '*' {
+		newValue = oldValue * aoc.Atoi(button[1:])
+	} else if button == "oct" {
+		newValue = aoc.Atoi(fmt.Sprintf("%o", oldValue))
+	} else {
+		newValue = oldValue*10 + aoc.Atoi(button)
+	}
+
+	if newValue >= 10000 {
+		return oldValue
+	}
+
+	return newValue
 }
 
 func calc(fileName string) {
@@ -43,39 +56,34 @@ func calc(fileName string) {
 
 	buttons := parseInput(fileName)
 
-	times := make(timeMap)
-	times[0] = []*button{}
+	times := make(map[int]int)
+	times[0] = 0
 
-	numButtons := 1
-	for {
-		foundNew := false
+	foundNew := true
+	for newNumButtons := 1; foundNew; newNumButtons++ {
+		foundNew = false
 
-		for priorTime, priorButtons := range times {
-			if len(priorButtons) != numButtons-1 {
+		for oldTime, oldNumButtons := range times {
+			if oldNumButtons != newNumButtons-1 {
 				continue
 			}
 
 			for _, button := range buttons {
-				newTime := button.exec(priorTime)
-				newButtons := append(priorButtons, button)
-
-				if times.save(newTime, newButtons) {
-					foundNew = true
+				newTime := pressButton(oldTime, button)
+				if _, ok := times[newTime]; ok {
+					continue
 				}
+
+				times[newTime] = newNumButtons
+				foundNew = true
 			}
 		}
 
-		if foundNew && numButtons == 3 {
+		if foundNew && newNumButtons == 3 {
 			for k := range times {
 				part1 += k
 			}
 		}
-
-		if !foundNew {
-			break
-		}
-
-		numButtons++
 	}
 
 	for k := range times {
