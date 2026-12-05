@@ -13,30 +13,28 @@ func calc(fileName string) {
 	g := aoc.NewInputFromFile(fileName).Grid()
 	points := g.FindAll('#')
 
-	for idx, point1 := range points {
-		for _, point2 := range points[idx+1:] {
-			if point2.X <= point1.X {
+	for idx, corner1 := range points {
+		for _, corner2 := range points[idx+1:] {
+			// only when corner 1 is top left and corner 2 is top right
+			if corner2.X <= corner1.X {
 				continue
 			}
 
-			dist := point2.Subtract(point1)
+			dist := corner2.Subtract(corner1)
 
+			// corner 3: bottom left; corner 4: bottom right
 			if !slices.Contains(points, aoc.Coordinate{
-				X: point1.X - dist.Y,
-				Y: point1.Y + dist.X,
-			}) {
-				continue
-			}
-
-			if !slices.Contains(points, aoc.Coordinate{
-				X: point2.X - dist.Y,
-				Y: point2.Y + dist.X,
+				X: corner1.X - dist.Y,
+				Y: corner1.Y + dist.X,
+			}) || !slices.Contains(points, aoc.Coordinate{
+				X: corner2.X - dist.Y,
+				Y: corner2.Y + dist.X,
 			}) {
 				continue
 			}
 
 			part2++
-			if point1.Y == point2.Y {
+			if corner1.Y == corner2.Y {
 				part1++
 			}
 
