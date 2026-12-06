@@ -27,7 +27,7 @@ func pressButton(oldValue int, button string) int {
 		return oldValue / aoc.Atoi(button[1:])
 	}
 
-	if len(button) > 1 && button[1] == '-' {
+	if len(button) > 2 && button[1:3] == "->" {
 		s := strconv.Itoa(oldValue)
 		s = strings.ReplaceAll(s, string(button[0]), string(button[3]))
 		return aoc.Atoi(s)
@@ -57,37 +57,29 @@ func calc(fileName string) {
 	buttons := parseInput(fileName)
 
 	times := make(map[int]int)
-	times[0] = 0
 
-	foundNew := true
-	for newNumButtons := 1; foundNew; newNumButtons++ {
-		foundNew = false
+	q := []int{0}
+	for len(q) > 0 {
+		oldTime := q[0]
+		q = q[1:]
 
-		for oldTime, oldNumButtons := range times {
-			if oldNumButtons != newNumButtons-1 {
+		for _, button := range buttons {
+			newTime := pressButton(oldTime, button)
+			if _, ok := times[newTime]; ok {
 				continue
 			}
 
-			for _, button := range buttons {
-				newTime := pressButton(oldTime, button)
-				if _, ok := times[newTime]; ok {
-					continue
-				}
+			newSteps := times[oldTime] + 1
+			times[newTime] = newSteps
 
-				times[newTime] = newNumButtons
-				foundNew = true
+			if newSteps == 3 {
+				part1 += newTime
 			}
+			part2 += newTime
+
+			q = append(q, newTime)
 		}
 
-		if foundNew && newNumButtons == 3 {
-			for k := range times {
-				part1 += k
-			}
-		}
-	}
-
-	for k := range times {
-		part2 += k
 	}
 
 	aoc.Result(
